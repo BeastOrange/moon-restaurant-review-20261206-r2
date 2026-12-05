@@ -28,7 +28,7 @@ def write_review(text: str) -> Path:
 
         try:
             shutil.copyfile(tmp_path, primary_dest)
-            return primary_dest
+            dest = primary_dest
         except OSError:
             try:
                 fallback_dir.mkdir(parents=True, exist_ok=True)
@@ -37,7 +37,11 @@ def write_review(text: str) -> Path:
                     f"Could not create fallback directory {fallback_dir}: {exc}"
                 ) from exc
             shutil.copyfile(tmp_path, fallback_dest)
-            return fallback_dest
+            dest = fallback_dest
+
+        written = dest.read_text(encoding="utf-8")
+        assert written == text, f"Read-back mismatch at {dest}"
+        return dest
     finally:
         if tmp_path is not None:
             tmp_path.unlink(missing_ok=True)
